@@ -88,7 +88,7 @@ flush_one() {
 	_spool=$1; _suffix=$2; _agg=$3
 	[ -s "$_spool" ] || return 0
 	mkdir -p "$DATA_DIR" || return 1
-	awk -v mid="$MIDNIGHT" -v agg="$_agg" \
+	awk -F'\t' -v mid="$MIDNIGHT" -v agg="$_agg" \
 	    -v today="$DATA_DIR/$(day_of "$NOW")$_suffix" \
 	    -v yday="$DATA_DIR/$(day_of $((MIDNIGHT - 1)))$_suffix" '
 		{

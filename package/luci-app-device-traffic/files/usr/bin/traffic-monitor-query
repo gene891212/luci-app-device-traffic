@@ -90,8 +90,9 @@ case "$LAST" in ''|*[!0-9]*) LAST=0 ;; esac
 day_of() { date -D %s -d "$1" +%Y-%m-%d 2>/dev/null || date -d "@$1" +%Y-%m-%d; }
 
 # Only the day files that can hold samples in the window. Device rows have 4
-# fields, protocol rows 5 and rejected samples 6, so all three sets can be read
-# in a single pass.
+# fields, protocol rows 5 and rejected samples 6. Classify them by their file
+# names: older collectors split spaces in protocol names into extra TSV fields
+# when flushing, so field count alone can mistake protocol traffic for a rejection.
 FILES=""
 d=$FROM
 while [ "$d" -le $((TO + 86400)) ]; do
@@ -176,7 +177,7 @@ BEGIN {
 	if (b < 0) b = 0
 	if (b >= nb) b = nb - 1
 }
-NF == 4 {
+NF == 4 && (FILENAME ~ /\/[0-9-]+\.tsv$/ || FILENAME ~ /\/spool$/) {
 	mac = tolower($2)
 	# device totals come from the finer stream unless a protocol is selected
 	if (!coarse || onlyproto == "") {
@@ -189,27 +190,31 @@ NF == 4 {
 	}
 	next
 }
-NF == 5 {
+NF >= 5 && (FILENAME ~ /\.proto\.tsv$/ || FILENAME ~ /\/spool\.proto$/) {
 	mac = tolower($2); p = $3
+	# Recover protocol names split by old flushes without rewriting history.
+	# The last two fields are always the download and upload counters.
+	for (i = 4; i <= NF - 2; i++) p = p " " $i
+	rx = $(NF - 1) + 0; tx = $NF + 0
 	if (onlymac == "" || mac == onlymac) {
-		ptot[p] += $4 + $5; prx[p] += $4; ptx[p] += $5; seenproto[p] = 1
+		ptot[p] += rx + tx; prx[p] += rx; ptx[p] += tx; seenproto[p] = 1
 	}
 	if (onlyproto != "") {
 		if (p != onlyproto) next
-		dtot[mac] += $4 + $5; drx[mac] += $4; dtx[mac] += $5; seendev[mac] = 1
+		dtot[mac] += rx + tx; drx[mac] += rx; dtx[mac] += tx; seendev[mac] = 1
 	}
 	if (!coarse) next
 	if (onlymac != "" && mac != onlymac) next
 	if (onlyproto != "" && p != onlyproto) next
 	k = (bykey == "proto") ? p : mac
 	if (k in hide) next
-	RX[k, b] += $4; TX[k, b] += $5
-	tot[k] += $4 + $5; seen[k] = 1
+	RX[k, b] += rx; TX[k, b] += tx
+	tot[k] += rx + tx; seen[k] = 1
 }
 # Samples the collector refused to believe, because a counter moved further
 # than max_rate allows. They carry no usable number, so they are counted rather
 # than charted: the point is that the gap is visible instead of silent.
-NF == 6 {
+NF == 6 && (FILENAME ~ /\.suspect\.tsv$/ || FILENAME ~ /\/spool\.suspect$/) {
 	nbad++
 	if (badfirst == 0 || ts < badfirst) badfirst = ts
 	if (ts > badlast) badlast = ts

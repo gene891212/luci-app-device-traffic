@@ -22,6 +22,7 @@ The older Traffic Monitor and local-custom URLs remain hidden aliases. The `traf
 ```sh
 node tools/check-source.cjs
 node tools/test.cjs
+node tools/test-history.cjs
 sh build-apk.sh
 ```
 

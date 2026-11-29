@@ -32,12 +32,18 @@ Download the APK and `SHA256SUMS` from [Releases](https://github.com/gene891212/
 ```sh
 sha256sum -c SHA256SUMS
 apk add nlbwmon conntrack rpcd-mod-ucode
-apk add --allow-untrusted /tmp/luci-app-device-traffic-1.0.0-r1.apk
+apk add --allow-untrusted /tmp/luci-app-device-traffic-1.0.1-r1.apk
 ```
 
 Release APKs are currently unsigned, so installation requires `--allow-untrusted`. No signed package feed or automatic update service is provided.
 
 Open **Services → Device Traffic**. The tabs are **Live / History / Settings**.
+
+## Upgrade from Device Traffic 1.0.0
+
+Keep the previous APK and back up `/etc/config/traffic-monitor` and the configured history directory. Verify the new download's checksum and install it with `apk add --allow-untrusted /tmp/luci-app-device-traffic-1.0.1-r1.apk`, then refresh LuCI.
+
+Version 1.0.1 fixes false discarded-sample warnings caused by protocol names containing spaces. Existing affected protocol records are recovered when read; no history rewrite, data migration or `max_rate` change is needed. Device traffic totals and the Live interface remain unchanged.
 
 ## Rename from Traffic Monitor 1.0.0
 
@@ -51,7 +57,7 @@ cp -p /etc/config/traffic-monitor /root/traffic-monitor-before-device-rename
 traffic-monitor-live --stop
 apk add --virtual .device-traffic-rename-deps luci-base nlbwmon conntrack rpcd-mod-ucode
 apk del --scripts=no luci-app-traffic-monitor
-apk add --allow-untrusted --scripts=no /tmp/luci-app-device-traffic-1.0.0-r1.apk
+apk add --allow-untrusted --scripts=no /tmp/luci-app-device-traffic-1.0.1-r1.apk
 cp -p /root/traffic-monitor-before-device-rename /etc/config/traffic-monitor
 /etc/init.d/traffic-monitor enable
 /etc/init.d/traffic-monitor start
@@ -68,7 +74,7 @@ The migration command specifically supports `luci-app-nlbw-history-custom`, the 
 Install the new APK without running its scripts, leave the old package installed, then review and apply the migration:
 
 ```sh
-apk add --allow-untrusted --scripts=no /tmp/luci-app-device-traffic-1.0.0-r1.apk
+apk add --allow-untrusted --scripts=no /tmp/luci-app-device-traffic-1.0.1-r1.apk
 traffic-monitor-migrate --dry-run
 traffic-monitor-migrate --apply
 ```

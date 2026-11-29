@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — 2026-11-29
+
+- Preserve spaces in protocol names when flushing historical samples.
+- Identify historical record types by their source files, preventing protocol rows from being mistaken for discarded samples.
+- Recover protocol names split by earlier versions while reading existing history, without rewriting the stored data.
+- Add regression coverage for protocol aggregation, legacy history, filters and genuine discarded samples.
+
 ## 1.0.0 — 2026-11-22
 
 - First Device Traffic release, derived from luci-app-nlbw-history 1.1.0.

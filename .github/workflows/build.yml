@@ -18,6 +18,7 @@ jobs:
         run: |
           node tools/check-source.cjs
           node tools/test.cjs
+          node tools/test-history.cjs
           for file in package/luci-app-device-traffic/files/usr/bin/* package/luci-app-device-traffic/files/etc/init.d/*; do
             sh -n "$file"
           done
